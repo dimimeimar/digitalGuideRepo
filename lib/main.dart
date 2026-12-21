@@ -14,6 +14,11 @@ Future<void> main() async {
 
   // Χωρίς credentials η εφαρμογή τρέχει με δοκιμαστικά δεδομένα.
   final useSupabase = _supabaseUrl.isNotEmpty && _supabaseAnonKey.isNotEmpty;
+  debugPrint(
+    useSupabase
+        ? 'Λειτουργία: Supabase'
+        : 'Λειτουργία: δοκιμαστικά δεδομένα (δεν δόθηκε env.json)',
+  );
   final services = useSupabase
       ? await createSupabaseServices(
           url: _supabaseUrl,

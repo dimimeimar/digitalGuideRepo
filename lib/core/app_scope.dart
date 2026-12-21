@@ -20,6 +20,7 @@ class AppServices {
     required this.activity,
     required this.recognition,
     this.recommender = const Recommender(),
+    this.usesBackend = false,
   });
 
   /// Όλα με δοκιμαστικά δεδομένα.
@@ -40,6 +41,9 @@ class AppServices {
   final ActivityRepository activity;
   final RecognitionService recognition;
   final Recommender recommender;
+
+  /// true όταν τα δεδομένα έρχονται από το Supabase, false στο fake mode.
+  final bool usesBackend;
 }
 
 /// Δίνει τα services σε όλα τα widgets: `AppScope.of(context).catalog`.

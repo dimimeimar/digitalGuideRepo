@@ -4,7 +4,6 @@ import '../../core/app_scope.dart';
 import '../../core/ui.dart';
 import '../../data/repositories/auth_repository.dart';
 import 'auth_form.dart';
-import 'verify_email_screen.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -36,9 +35,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
     try {
       await auth.signUp(_name.text.trim(), email, _password.text);
       if (!mounted) return;
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute<void>(builder: (_) => VerifyEmailScreen(email: email)),
-      );
+      if (auth.isLoggedIn) {
+        // Η αρχική οθόνη έχει ήδη αντικαταστήσει τη σύνδεση: κλείνουμε τις οθόνες από πάνω.
+        Navigator.of(context).popUntil((route) => route.isFirst);
+      } else {
+        showMessage(context, 'Ο λογαριασμός δημιουργήθηκε. Συνδεθείτε.');
+        Navigator.of(context).pop();
+      }
     } on AuthException catch (e) {
       if (mounted) showMessage(context, e.message);
     } finally {

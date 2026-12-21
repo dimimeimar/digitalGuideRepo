@@ -99,8 +99,8 @@ class SupabaseAuthRepository extends ChangeNotifier implements AuthRepository {
     }
   }
 
-  /// Δεν αφήνει τον χρήστη συνδεδεμένο μετά την εγγραφή, ώστε η ροή να είναι ίδια
-  /// είτε είναι ενεργή η επαλήθευση email είτε όχι.
+  /// Με κλειστή επαλήθευση email η εγγραφή δίνει αμέσως session και ο χρήστης μπαίνει.
+  /// Με ενεργή επαλήθευση δεν υπάρχει session: ο χρήστης πρέπει πρώτα να επιβεβαιώσει το email.
   @override
   Future<void> signUp(String name, String email, String password) async {
     try {
@@ -115,7 +115,7 @@ class SupabaseAuthRepository extends ChangeNotifier implements AuthRepository {
         throw const AuthException('Το email χρησιμοποιείται ήδη');
       }
       if (response.session != null) {
-        await _client.auth.signOut();
+        await _syncUser(response.user);
       }
     } on sb.AuthException catch (e) {
       throw _translate(e);

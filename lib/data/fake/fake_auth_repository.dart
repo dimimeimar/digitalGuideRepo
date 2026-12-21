@@ -42,7 +42,7 @@ class FakeAuthRepository extends ChangeNotifier implements AuthRepository {
     notifyListeners();
   }
 
-  /// Δεν συνδέει τον χρήστη: όπως στο πραγματικό backend, ακολουθεί επαλήθευση email.
+  /// Συνδέει αμέσως τον χρήστη, όπως το Supabase όταν η επαλήθευση email είναι κλειστή.
   @override
   Future<void> signUp(String name, String email, String password) async {
     await _wait();
@@ -50,11 +50,14 @@ class FakeAuthRepository extends ChangeNotifier implements AuthRepository {
     if (_accounts.containsKey(key)) {
       throw const AuthException('Το email χρησιμοποιείται ήδη');
     }
-    _accounts[key] = _Account(
+    final account = _Account(
       id: 'user-${_accounts.length + 1}',
       name: name,
       password: password,
     );
+    _accounts[key] = account;
+    _user = UserProfile(id: account.id, email: key, displayName: name);
+    notifyListeners();
   }
 
   @override

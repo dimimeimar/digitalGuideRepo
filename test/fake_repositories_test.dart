@@ -27,9 +27,11 @@ void main() {
       expect(auth.isLoggedIn, isFalse);
     });
 
-    test('η εγγραφή δεν συνδέει, αλλά επιτρέπει μετέπειτα σύνδεση', () async {
+    test('η εγγραφή συνδέει αμέσως και επιτρέπει μετέπειτα σύνδεση', () async {
       await auth.signUp('Νέος', 'nea@test.gr', 'abcdef');
-      expect(auth.isLoggedIn, isFalse);
+      expect(auth.isLoggedIn, isTrue);
+      expect(auth.currentUser?.displayName, 'Νέος');
+      await auth.signOut();
       await auth.signIn('NEA@test.gr', 'abcdef');
       expect(auth.currentUser?.displayName, 'Νέος');
     });

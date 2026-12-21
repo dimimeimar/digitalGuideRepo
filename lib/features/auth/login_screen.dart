@@ -72,6 +72,15 @@ class _LoginScreenState extends State<LoginScreen> {
           onPressed: () => openScreen(context, const RegisterScreen()),
           child: const Text('Δημιουργία λογαριασμού'),
         ),
+        if (!AppScope.of(context).usesBackend)
+          Text(
+            'Δοκιμαστική λειτουργία: τα δεδομένα δεν αποθηκεύονται στη βάση.',
+            textAlign: TextAlign.center,
+            style: Theme.of(context)
+                .textTheme
+                .bodySmall
+                ?.copyWith(color: Theme.of(context).colorScheme.error),
+          ),
       ],
     );
   }

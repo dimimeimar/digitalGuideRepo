@@ -21,5 +21,6 @@ Future<AppServices> createSupabaseServices({
     catalog: catalog,
     activity: SupabaseActivityRepository(client, catalog, auth),
     recognition: FakeRecognitionService(catalog),
+    usesBackend: true,
   );
 }
