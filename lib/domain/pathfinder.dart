@@ -20,8 +20,8 @@ class RoutePath {
 /// Βρίσκει διαδρομή γύρω από εμπόδια με A* σε πλέγμα.
 ///
 /// Το πλέγμα φτιάχνεται μία φορά από τα εμπόδια (με περιθώριο [clearance] γύρω τους).
-/// Ο A* ψάχνει το ελάχιστο ανοιχτό κελί με γραμμική σάρωση, που αρκεί για αίθουσες
-/// μερικών χιλιάδων κελιών. Για πολύ μεγάλους χώρους θέλει σωρό προτεραιότητας.
+/// Ο A* κρατά τα ανοιχτά κελιά σε δυαδικό σωρό (min-heap) με τεμπέλικη διαγραφή:
+/// όταν βρεθεί καλύτερο κόστος, μπαίνει νέα εγγραφή και οι παλιές αγνοούνται.
 class Pathfinder {
   Pathfinder({
     required double width,
@@ -110,7 +110,6 @@ class Pathfinder {
     final cost = List<double>.filled(n, double.infinity);
     final parent = List<int>.filled(n, -1);
     final closed = List<bool>.filled(n, false);
-    final open = <int>{start};
     cost[start] = 0;
 
     double heuristic(int i) {
@@ -119,16 +118,10 @@ class Pathfinder {
       return (dx + dy) + (_diagonal - 2) * math.min(dx, dy);
     }
 
+    final open = _MinHeap()..push(heuristic(start), start);
     while (open.isNotEmpty) {
-      var current = -1;
-      var best = double.infinity;
-      for (final i in open) {
-        final f = cost[i] + heuristic(i);
-        if (f < best) {
-          best = f;
-          current = i;
-        }
-      }
+      final current = open.pop();
+      if (closed[current]) continue; // παλιότερη, χειρότερη εγγραφή
 
       if (current == goal) {
         final path = <int>[];
@@ -138,7 +131,6 @@ class Pathfinder {
         return path.reversed.toList();
       }
 
-      open.remove(current);
       closed[current] = true;
       final c = current % cols;
       final r = current ~/ cols;
@@ -155,7 +147,7 @@ class Pathfinder {
           if (candidate < cost[next]) {
             cost[next] = candidate;
             parent[next] = current;
-            open.add(next);
+            open.push(candidate + heuristic(next), next);
           }
         }
       }
@@ -188,5 +180,61 @@ class Pathfinder {
       if (_blockedAt(x, y)) return false;
     }
     return true;
+  }
+}
+
+/// Δυαδικός σωρός ελαχίστου με κλειδί τον αριθμό f και τιμή το δείκτη κελιού.
+class _MinHeap {
+  final List<double> _keys = [];
+  final List<int> _values = [];
+
+  bool get isNotEmpty => _values.isNotEmpty;
+
+  void push(double key, int value) {
+    _keys.add(key);
+    _values.add(value);
+    var i = _values.length - 1;
+    while (i > 0) {
+      final parent = (i - 1) ~/ 2;
+      if (_keys[parent] <= _keys[i]) break;
+      _swap(i, parent);
+      i = parent;
+    }
+  }
+
+  /// Αφαιρεί και επιστρέφει την τιμή με το μικρότερο κλειδί.
+  int pop() {
+    final top = _values.first;
+    final lastKey = _keys.removeLast();
+    final lastValue = _values.removeLast();
+    if (_values.isNotEmpty) {
+      _keys[0] = lastKey;
+      _values[0] = lastValue;
+      var i = 0;
+      while (true) {
+        final left = 2 * i + 1;
+        final right = left + 1;
+        var smallest = i;
+        if (left < _values.length && _keys[left] < _keys[smallest]) {
+          smallest = left;
+        }
+        if (right < _values.length && _keys[right] < _keys[smallest]) {
+          smallest = right;
+        }
+        if (smallest == i) break;
+        _swap(i, smallest);
+        i = smallest;
+      }
+    }
+    return top;
+  }
+
+  void _swap(int a, int b) {
+    final k = _keys[a];
+    _keys[a] = _keys[b];
+    _keys[b] = k;
+    final v = _values[a];
+    _values[a] = _values[b];
+    _values[b] = v;
   }
 }

@@ -1,5 +1,8 @@
+import 'package:digital_guide/data/models/obstacle.dart';
 import 'package:digital_guide/data/models/scan.dart';
+import 'package:digital_guide/data/models/zone.dart';
 import 'package:digital_guide/domain/recommender.dart';
+import 'package:digital_guide/domain/route_distances.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fixtures.dart';
@@ -67,5 +70,91 @@ void main() {
       );
       expect(plan.isEmpty, isTrue);
     });
+  });
+
+  group('buildPlan με απόσταση διαδρομής', () {
+    test('η σειρά και τα μέτρα ακολουθούν τη δοσμένη απόσταση, όχι την ευθεία', () {
+      // Ευθεία: το "a" είναι πιο κοντινό. Στη διαδρομή όμως το "b" είναι.
+      final a = makeExhibit('a', x: 3);
+      final b = makeExhibit('b', x: 6);
+      double fake(double x1, double y1, double x2, double y2) {
+        final straight = Recommender.straightLine(x1, y1, x2, y2);
+        // Ο δρόμος προς το "a" (x = 3) έχει στροφή +20 μ.
+        final toA = x2 == 3 || x1 == 3;
+        return toA ? straight + 20 : straight;
+      }
+
+      final plan = recommender.buildPlan(
+        [a, b],
+        availableMinutes: 60,
+        interests: const {},
+        history: const [],
+        distance: fake,
+      );
+      expect(plan.stops.map((e) => e.id), ['b', 'a']);
+      // 0->6 (6) + 6->3 (3 + 20) = 29 μέτρα.
+      expect(plan.walkMeters, closeTo(29, 1e-9));
+    });
+
+    test('με εμπόδιο το περπάτημα βγαίνει μεγαλύτερο από την ευθεία', () {
+      final zone = Zone(id: 'z1', name: 'Τεστ', widthM: 20, depthM: 10);
+      final wall = Obstacle(id: 'w', zoneId: 'z1', x: 9, y: 0, w: 1, h: 8);
+      final target = makeExhibit('t', x: 15, y: 2, minutes: 5);
+      final routes = RouteDistances(zone: zone, obstacles: [wall]);
+
+      final straight = recommender.buildPlan(
+        [target],
+        availableMinutes: 60,
+        interests: const {},
+        history: const [],
+      );
+      final real = recommender.buildPlan(
+        [target],
+        availableMinutes: 60,
+        interests: const {},
+        history: const [],
+        distance: routes.between,
+      );
+      expect(real.walkMeters, greaterThan(straight.walkMeters + 3));
+    });
+
+    test('αν το πλάνο δεν χωράει λόγω διαδρομής, αφαιρείται έκθεμα', () {
+      // Στενή, μακριά αίθουσα: ο τοίχος αναγκάζει σε μεγάλη παράκαμψη.
+      final zone = Zone(id: 'z1', name: 'Τεστ', widthM: 40, depthM: 100);
+      final wall = Obstacle(id: 'w', zoneId: 'z1', x: 19, y: 0, w: 2, h: 90);
+      final near = makeExhibit('near', x: 10, y: 5, minutes: 5, tags: {'A'});
+      final behind = makeExhibit('behind', x: 30, y: 5, minutes: 5);
+      final routes = RouteDistances(zone: zone, obstacles: [wall]);
+
+      // Σε ευθεία χωράνε και τα δύο (5 + 5 + 1 λεπτό περπάτημα).
+      final straight = recommender.buildPlan(
+        [near, behind],
+        availableMinutes: 12,
+        interests: {'A'},
+        history: const [],
+      );
+      expect(straight.stops.length, 2);
+
+      // Με την παράκαμψη το περπάτημα ξεπερνά τα 12 λεπτά, άρα φεύγει το λιγότερο συναφές.
+      final real = recommender.buildPlan(
+        [near, behind],
+        availableMinutes: 12,
+        interests: {'A'},
+        history: const [],
+        distance: routes.between,
+      );
+      expect(real.stops.map((e) => e.id), ['near']);
+      expect(real.totalMinutes, lessThanOrEqualTo(12));
+    });
+  });
+
+  test('RouteDistances: ίδια ζεύγη δίνουν ίδια απόσταση και είναι συμμετρικά περίπου', () {
+    final zone = Zone(id: 'z1', name: 'Τεστ', widthM: 20, depthM: 10);
+    final routes = RouteDistances(zone: zone, obstacles: const []);
+    final d1 = routes.between(1, 1, 10, 5);
+    final d2 = routes.between(1, 1, 10, 5);
+    final back = routes.between(10, 5, 1, 1);
+    expect(d1, d2);
+    expect(back, closeTo(d1, 0.5));
   });
 }

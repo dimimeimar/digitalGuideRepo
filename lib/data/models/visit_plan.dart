@@ -6,6 +6,7 @@ class VisitPlan {
     required this.stops,
     required this.visitMinutes,
     required this.walkMinutes,
+    required this.walkMeters,
   });
 
   final List<Exhibit> stops;
@@ -15,6 +16,9 @@ class VisitPlan {
 
   /// Εκτίμηση χρόνου περπατήματος από την είσοδο και ανάμεσα στις στάσεις.
   final int walkMinutes;
+
+  /// Συνολική απόσταση περπατήματος σε μέτρα.
+  final double walkMeters;
 
   int get totalMinutes => visitMinutes + walkMinutes;
   bool get isEmpty => stops.isEmpty;

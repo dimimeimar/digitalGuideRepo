@@ -4,6 +4,9 @@ import '../data/models/exhibit.dart';
 import '../data/models/scan.dart';
 import '../data/models/visit_plan.dart';
 
+/// Απόσταση σε μέτρα ανάμεσα σε δύο σημεία της κάτοψης.
+typedef DistanceFn = double Function(double x1, double y1, double x2, double y2);
+
 /// Προτάσεις και πλάνο επίσκεψης. Καθαρές συναρτήσεις, χωρίς εξάρτηση από UI ή βάση,
 /// ώστε να τεστάρονται εύκολα και να μένουν ίδιες όταν μπει το Supabase.
 class Recommender {
@@ -68,6 +71,7 @@ class Recommender {
     required int availableMinutes,
     required Set<String> interests,
     required List<Scan> history,
+    DistanceFn distance = straightLine,
   }) {
     final ranked = _rank(exhibits, interests: interests, history: history);
 
@@ -82,24 +86,27 @@ class Recommender {
 
     // Αν το περπάτημα ξεπερνά τον χρόνο, αφαιρούμε το λιγότερο συναφές έκθεμα.
     while (true) {
-      final ordered = _route(chosen);
-      final walk = _walkMinutes(ordered);
+      final ordered = _route(chosen, distance);
+      final meters = _walkMeters(ordered, distance);
+      final walk = (meters / walkingMetersPerMinute).ceil();
       final visitSum = ordered.fold<int>(0, (sum, e) => sum + e.visitMinutes);
       if (visitSum + walk <= availableMinutes || ordered.length <= 1) {
         return VisitPlan(
           stops: ordered,
           visitMinutes: visitSum,
           walkMinutes: walk,
+          walkMeters: meters,
         );
       }
       chosen.removeLast();
     }
   }
 
-  double _distance(double x1, double y1, double x2, double y2) =>
+  /// Ευθεία απόσταση, η προεπιλογή όταν δεν δίνεται υπολογισμός διαδρομής.
+  static double straightLine(double x1, double y1, double x2, double y2) =>
       math.sqrt(math.pow(x2 - x1, 2) + math.pow(y2 - y1, 2));
 
-  List<Exhibit> _route(List<Exhibit> stops) {
+  List<Exhibit> _route(List<Exhibit> stops, DistanceFn distance) {
     final left = [...stops];
     final ordered = <Exhibit>[];
     var x = entranceX;
@@ -108,8 +115,8 @@ class Recommender {
       final fromX = x;
       final fromY = y;
       left.sort((a, b) {
-        final byDistance = _distance(fromX, fromY, a.posX, a.posY)
-            .compareTo(_distance(fromX, fromY, b.posX, b.posY));
+        final byDistance = distance(fromX, fromY, a.posX, a.posY)
+            .compareTo(distance(fromX, fromY, b.posX, b.posY));
         return byDistance != 0 ? byDistance : a.id.compareTo(b.id);
       });
       final next = left.removeAt(0);
@@ -120,15 +127,15 @@ class Recommender {
     return ordered;
   }
 
-  int _walkMinutes(List<Exhibit> ordered) {
+  double _walkMeters(List<Exhibit> ordered, DistanceFn distance) {
     var meters = 0.0;
     var x = entranceX;
     var y = entranceY;
     for (final e in ordered) {
-      meters += _distance(x, y, e.posX, e.posY);
+      meters += distance(x, y, e.posX, e.posY);
       x = e.posX;
       y = e.posY;
     }
-    return (meters / walkingMetersPerMinute).ceil();
+    return meters;
   }
 }

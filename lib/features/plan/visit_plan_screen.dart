@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../core/app_scope.dart';
+import '../../data/repositories/catalog_repository.dart';
+import '../../domain/recommender.dart';
+import '../../domain/route_distances.dart';
 import '../exhibit/exhibit_tile.dart';
 
 class VisitPlanScreen extends StatefulWidget {
@@ -12,6 +15,24 @@ class VisitPlanScreen extends StatefulWidget {
 
 class _VisitPlanScreenState extends State<VisitPlanScreen> {
   int _minutes = 40;
+  RouteDistances? _routes;
+  String? _routesKey;
+
+  /// Αποστάσεις διαδρομής για την πρώτη ζώνη. Ξαναφτιάχνονται μόνο αν αλλάξει ο κατάλογος.
+  RouteDistances? _routeDistances(CatalogRepository catalog) {
+    if (catalog.zones.isEmpty) return null;
+    final zone = catalog.zones.first;
+    final obstacles = [
+      for (final o in catalog.obstacles)
+        if (o.zoneId == zone.id) o,
+    ];
+    final key = '${zone.id}|${obstacles.length}';
+    if (_routes == null || _routesKey != key) {
+      _routes = RouteDistances(zone: zone, obstacles: obstacles);
+      _routesKey = key;
+    }
+    return _routes;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -30,6 +51,7 @@ class _VisitPlanScreenState extends State<VisitPlanScreen> {
             availableMinutes: _minutes,
             interests: activity.interests,
             history: activity.history,
+            distance: _routeDistances(catalog)?.between ?? Recommender.straightLine,
           );
           return ListView(
             padding: const EdgeInsets.all(16),
@@ -62,7 +84,7 @@ class _VisitPlanScreenState extends State<VisitPlanScreen> {
               Text(
                 plan.isEmpty
                     ? 'Δεν χωράει κανένα έκθεμα σε αυτόν τον χρόνο.'
-                    : 'Παραμονή ${plan.visitMinutes}\' + περπάτημα ${plan.walkMinutes}\' = ${plan.totalMinutes}\'',
+                    : 'Παραμονή ${plan.visitMinutes}\' + περπάτημα ${plan.walkMinutes}\' (${plan.walkMeters.round()} μ.) = ${plan.totalMinutes}\'',
                 style: Theme.of(context).textTheme.titleSmall,
               ),
               const SizedBox(height: 8),
