@@ -22,7 +22,7 @@ flutter run
 
 Δοκιμαστικός λογαριασμός (μόνο στο fake mode): `demo@demo.gr` / `123456`
 
-Για πραγματική βάση δείτε το `docs/SUPABASE.md`: SQL από τον φάκελο `supabase/`, credentials στο `env.json` (αντίγραφο του `env.example.json`) και εκτέλεση με `flutter run --dart-define-from-file=env.json`.
+Για πραγματική βάση δείτε το `docs/SUPABASE.md`: SQL από τον φάκελο `supabase/`, credentials στο `env.json` (η μορφή του περιγράφεται εκεί) και εκτέλεση με `flutter run --dart-define-from-file=env.json`.
 
 ## Δομή
 

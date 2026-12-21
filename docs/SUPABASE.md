@@ -24,11 +24,14 @@
 ## 3. Credentials
 
 1. Στο Dashboard, Project Settings, ενότητα API: αντίγραψε το **Project URL** και το **anon (ή publishable) key**.
-2. Στον φάκελο του repo:
-   ```powershell
-   copy env.example.json env.json
+2. Φτιάξε στον φάκελο του repo ένα αρχείο `env.json` με αυτή τη μορφή:
+   ```json
+   {
+     "SUPABASE_URL": "https://ΤΟ-PROJECT-ΣΟΥ.supabase.co",
+     "SUPABASE_ANON_KEY": "το-anon-ή-publishable-key"
+   }
    ```
-3. Βάλε τις δύο τιμές μέσα στο `env.json`. Το αρχείο είναι στο `.gitignore` και δεν ανεβαίνει στο GitHub.
+   Το αρχείο είναι στο `.gitignore` και δεν ανεβαίνει στο GitHub.
 
 Μην βάλεις ποτέ το `service_role` ή το "secret" key σε εφαρμογή. Το anon key είναι σχεδιασμένο να είναι δημόσιο: την ασφάλεια την κάνουν τα RLS policies του SQL.
 
