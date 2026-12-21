@@ -16,8 +16,13 @@ const _exhibitsJson = '''
 ]}
 ''';
 
-Future<String> fixtureLoader(String path) async =>
-    path.endsWith('zones.json') ? _zonesJson : _exhibitsJson;
+const _obstaclesJson = '{"obstacles": []}';
+
+Future<String> fixtureLoader(String path) async {
+  if (path.endsWith('zones.json')) return _zonesJson;
+  if (path.endsWith('obstacles.json')) return _obstaclesJson;
+  return _exhibitsJson;
+}
 
 Exhibit makeExhibit(
   String id, {

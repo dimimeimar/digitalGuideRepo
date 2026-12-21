@@ -49,3 +49,13 @@ from (values
 join public.exhibits e on e.slug = m.slug
 join public.tags t on t.name = m.tag
 on conflict (exhibit_id, tag_id) do nothing;
+
+-- Εμπόδια (απαιτείται το migrations/0002_obstacles.sql).
+insert into public.obstacles (zone_id, label, x, y, w, h)
+select (select id from public.zones order by id limit 1), v.label, v.x, v.y, v.w, v.h
+from (values
+  ('Βιτρίνα',       8.5,  6.0, 1.0, 8.0),
+  ('Διαχωριστικό', 18.0,  1.0, 1.0, 7.0),
+  ('Τοίχος booth', 19.0, 10.0, 1.0, 8.0)
+) as v(label, x, y, w, h)
+where not exists (select 1 from public.obstacles);

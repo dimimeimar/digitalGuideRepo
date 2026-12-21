@@ -2,7 +2,7 @@
 
 Το σχήμα υλοποιείται στο `supabase/migrations/0001_schema.sql`. Χωρίς credentials η εφαρμογή διαβάζει `assets/data/*.json`, με κλειδιά ίδια με τις στήλες εδώ (π.χ. `zone_id`, `pos_x`, `visit_minutes`).
 
-Αλλαγές v3: στο `exhibits` προστέθηκαν `slug` (σταθερό κλειδί, μοναδικό) και `description` (σύντομη περιγραφή). Ο κατάλογος διαβάζεται και από ανώνυμους χρήστες, ώστε να φορτώνει πριν το login.
+Αλλαγές v3: στο `exhibits` προστέθηκαν `slug` (σταθερό κλειδί, μοναδικό) και `description` (σύντομη περιγραφή). Προστέθηκε και ο πίνακας `obstacles` (ορθογώνια εμπόδια για τη διαδρομή πλοήγησης, `migrations/0002_obstacles.sql`). Ο κατάλογος διαβάζεται και από ανώνυμους χρήστες, ώστε να φορτώνει πριν το login.
 
 ```mermaid
 erDiagram
@@ -13,6 +13,7 @@ erDiagram
     EXHIBITS ||--o{ EXHIBIT_TAGS : has
     ZONES ||--o{ EXHIBITS : contains
     ZONES ||--o{ ANCHOR_MARKERS : has
+    ZONES ||--o{ OBSTACLES : has
     EXHIBITS ||--o{ EXHIBIT_IMAGES : has
     EXHIBITS ||--o{ EXHIBIT_CONTENTS : has
     PROFILES ||--o{ SCANS : makes
@@ -52,6 +53,15 @@ erDiagram
         real pos_x
         real pos_y
         real heading_deg
+    }
+    OBSTACLES {
+        bigint id PK
+        bigint zone_id FK
+        text label
+        real x "πάνω αριστερή γωνία, μέτρα"
+        real y
+        real w
+        real h
     }
     EXHIBITS {
         bigint id PK

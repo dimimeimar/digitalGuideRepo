@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' as sb;
 
 import '../models/exhibit.dart';
+import '../models/obstacle.dart';
 import '../models/zone.dart';
 import '../repositories/catalog_repository.dart';
 
@@ -13,12 +14,16 @@ class SupabaseCatalogRepository extends ChangeNotifier
   final sb.SupabaseClient _client;
   List<Zone> _zones = const [];
   List<Exhibit> _exhibits = const [];
+  List<Obstacle> _obstacles = const [];
 
   @override
   List<Zone> get zones => _zones;
 
   @override
   List<Exhibit> get exhibits => _exhibits;
+
+  @override
+  List<Obstacle> get obstacles => _obstacles;
 
   @override
   Future<void> load() async {
@@ -32,6 +37,14 @@ class SupabaseCatalogRepository extends ChangeNotifier
 
     _zones = [for (final row in zoneRows) Zone.fromJson(row)];
     _exhibits = [for (final row in exhibitRows) Exhibit.fromJson(_flatten(row))];
+    try {
+      final obstacleRows = await _client.from('obstacles').select().order('id');
+      _obstacles = [for (final row in obstacleRows) Obstacle.fromJson(row)];
+    } catch (e) {
+      // Ο πίνακας δημιουργείται από το migrations/0002_obstacles.sql.
+      debugPrint('Δεν φορτώθηκαν τα εμπόδια: $e');
+      _obstacles = const [];
+    }
     notifyListeners();
   }
 
