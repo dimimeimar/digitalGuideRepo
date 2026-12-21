@@ -1,0 +1,14 @@
+# Χωρίς το πακέτο flutter_lints, ώστε το project να μην εξαρτάται από κάτι εξωτερικό.
+analyzer:
+  language:
+    strict-casts: true
+
+linter:
+  rules:
+    - prefer_const_constructors
+    - prefer_const_declarations
+    - prefer_final_fields
+    - prefer_final_locals
+    - avoid_print
+    - use_build_context_synchronously
+    - always_declare_return_types

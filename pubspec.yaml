@@ -1,0 +1,22 @@
+name: digital_guide
+description: AR ψηφιακός ξεναγός για χώρους έκθεσης και μουσεία (μεταπτυχιακή εργασία).
+publish_to: "none"
+version: 0.1.0+1
+
+environment:
+  sdk: ">=3.5.0 <4.0.0"
+
+# Σκόπιμα καμία εξάρτηση τρίτων σε αυτή τη φάση.
+# Πακέτα (camera, tflite, supabase κλπ) μπαίνουν όταν φτάσουμε στη φάση που τα χρειάζεται.
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/data/
