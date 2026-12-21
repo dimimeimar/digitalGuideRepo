@@ -42,7 +42,7 @@ pubspec.lock
 *.jks
 *.keystore
 
-# Τα δικά σου credentials (το env.example.json ανεβαίνει, το env.json ποτέ)
+# Τα δικά σου credentials, δεν ανεβαίνουν ποτέ
 env.json
 .env
 *.env.local
