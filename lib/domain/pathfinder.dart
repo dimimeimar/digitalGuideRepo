@@ -54,7 +54,7 @@ class Pathfinder {
   final int rows;
   late final List<bool> _blocked;
 
-  static final double _diagonal = math.sqrt2;
+  static const double _diagonal = math.sqrt2;
 
   bool _free(int c, int r) =>
       c >= 0 && r >= 0 && c < cols && r < rows && !_blocked[r * cols + c];

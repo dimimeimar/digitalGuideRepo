@@ -12,7 +12,7 @@ Future<AppServices> createSupabaseServices({
   required String url,
   required String anonKey,
 }) async {
-  await sb.Supabase.initialize(url: url, anonKey: anonKey);
+  await sb.Supabase.initialize(url: url, publishableKey: anonKey);
   final client = sb.Supabase.instance.client;
   final auth = SupabaseAuthRepository(client);
   final catalog = SupabaseCatalogRepository(client);
