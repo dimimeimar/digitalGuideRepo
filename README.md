@@ -20,8 +20,6 @@ flutter run
 
 Το `flutter create .` δεν αντικαθιστά τα υπάρχοντα αρχεία. Αν ο `analyze` δείξει λάθη, στείλτε το αποτέλεσμα για διόρθωση: ο κώδικας δεν έχει γίνει compile ακόμη.
 
-Δοκιμαστικός λογαριασμός (μόνο στο fake mode): `demo@demo.gr` / `123456`
-
 Για πραγματική βάση δείτε το `docs/SUPABASE.md`: SQL από τον φάκελο `supabase/`, credentials στο `env.json` (η μορφή του περιγράφεται εκεί) και εκτέλεση με `flutter run --dart-define-from-file=env.json`.
 
 ## Δομή

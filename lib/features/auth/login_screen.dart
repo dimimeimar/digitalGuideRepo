@@ -72,11 +72,6 @@ class _LoginScreenState extends State<LoginScreen> {
           onPressed: () => openScreen(context, const RegisterScreen()),
           child: const Text('Δημιουργία λογαριασμού'),
         ),
-        Text(
-          'Δοκιμαστικός λογαριασμός: demo@demo.gr / 123456',
-          textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.bodySmall,
-        ),
       ],
     );
   }
