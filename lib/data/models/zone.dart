@@ -10,7 +10,7 @@ class Zone {
   /// Τα κλειδιά του JSON είναι ίδια με τις στήλες της βάσης,
   /// ώστε το ίδιο fromJson να δουλεύει και με το Supabase.
   factory Zone.fromJson(Map<String, dynamic> json) => Zone(
-        id: json['id'] as String,
+        id: json['id'].toString(),
         name: json['name'] as String,
         widthM: (json['width_m'] as num).toDouble(),
         depthM: (json['depth_m'] as num).toDouble(),

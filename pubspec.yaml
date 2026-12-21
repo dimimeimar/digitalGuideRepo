@@ -4,13 +4,13 @@ publish_to: "none"
 version: 0.1.0+1
 
 environment:
-  sdk: ">=3.5.0 <4.0.0"
+  sdk: ^3.9.0
 
-# Σκόπιμα καμία εξάρτηση τρίτων σε αυτή τη φάση.
-# Πακέτα (camera, tflite, supabase κλπ) μπαίνουν όταν φτάσουμε στη φάση που τα χρειάζεται.
+# Πακέτα τρίτων μπαίνουν μόνο όταν φτάσουμε στη φάση που τα χρειάζεται (camera, tflite κλπ).
 dependencies:
   flutter:
     sdk: flutter
+  supabase_flutter: ^2.18.5
 
 dev_dependencies:
   flutter_test:

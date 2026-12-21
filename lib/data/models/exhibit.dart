@@ -17,8 +17,9 @@ class Exhibit {
   });
 
   factory Exhibit.fromJson(Map<String, dynamic> json) => Exhibit(
-        id: json['id'] as String,
-        zoneId: json['zone_id'] as String,
+        // Στη βάση τα id είναι αριθμοί, στα fake JSON κείμενο. Εδώ γίνονται πάντα String.
+        id: json['id'].toString(),
+        zoneId: json['zone_id'].toString(),
         kind: ExhibitKind.values.byName(json['kind'] as String),
         title: json['title'] as String,
         creator: json['creator'] as String,

@@ -1,6 +1,8 @@
 # ER της βάσης v2 (Supabase / Postgres)
 
-Η βάση δεν έχει στηθεί ακόμη. Προς το παρόν η εφαρμογή διαβάζει `assets/data/*.json`, με κλειδιά ίδια με τις στήλες εδώ (π.χ. `zone_id`, `pos_x`, `visit_minutes`).
+Το σχήμα υλοποιείται στο `supabase/migrations/0001_schema.sql`. Χωρίς credentials η εφαρμογή διαβάζει `assets/data/*.json`, με κλειδιά ίδια με τις στήλες εδώ (π.χ. `zone_id`, `pos_x`, `visit_minutes`).
+
+Αλλαγές v3: στο `exhibits` προστέθηκαν `slug` (σταθερό κλειδί, μοναδικό) και `description` (σύντομη περιγραφή). Ο κατάλογος διαβάζεται και από ανώνυμους χρήστες, ώστε να φορτώνει πριν το login.
 
 ```mermaid
 erDiagram
@@ -53,11 +55,13 @@ erDiagram
     }
     EXHIBITS {
         bigint id PK
+        text slug UK
         bigint zone_id FK
         text kind "exhibit | booth"
         text title
         text creator
         text period
+        text description
         real pos_x
         real pos_y
         int visit_minutes
@@ -129,5 +133,5 @@ erDiagram
 
 - Unique: user_interests(user_id, tag_id), exhibit_tags(exhibit_id, tag_id), favorites(user_id, exhibit_id), visit_plan_items(plan_id, position).
 - Το AUTH_USERS το διαχειρίζεται το Supabase (schema auth). Το profiles δημιουργείται με trigger στην εγγραφή.
-- RLS: κάθε χρήστης βλέπει και αλλάζει μόνο τα δικά του scans, favorites, user_interests, visit_plans και visit_plan_items. Εκθέματα, ζώνες, anchor_markers και περιεχόμενα είναι read-only για τους χρήστες και εγγράψιμα μόνο από role = admin. Ο χρήστης δεν αλλάζει το δικό του role.
+- RLS: κάθε χρήστης βλέπει και αλλάζει μόνο τα δικά του scans, favorites, user_interests, visit_plans και visit_plan_items. Εκθέματα, ζώνες, anchor_markers και περιεχόμενα είναι read-only για τους χρήστες (και για ανώνυμους) και εγγράψιμα μόνο από role = admin. Ο χρήστης δεν αλλάζει το δικό του role.
 - Τα 3D μοντέλα (GLB) αποθηκεύονται ως `exhibit_contents` με type = model3d και url στο Storage.

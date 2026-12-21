@@ -42,6 +42,7 @@ pubspec.lock
 *.jks
 *.keystore
 
-# Μυστικά (όταν μπει το Supabase)
+# Τα δικά σου credentials (το env.example.json ανεβαίνει, το env.json ποτέ)
+env.json
 .env
 *.env.local
