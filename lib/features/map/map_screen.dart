@@ -92,14 +92,20 @@ class _MapScreenState extends State<MapScreen> {
                 'Πού θέλετε να πάτε;',
                 style: Theme.of(context).textTheme.titleMedium,
               ),
-              for (final e in exhibits)
-                RadioListTile<String>(
-                  value: e.id,
-                  groupValue: _targetId,
-                  onChanged: (v) => setState(() => _targetId = v),
-                  title: Text(e.title),
-                  subtitle: Text(e.isBooth ? 'Περίπτερο' : 'Έκθεμα'),
+              RadioGroup<String>(
+                groupValue: _targetId,
+                onChanged: (v) => setState(() => _targetId = v),
+                child: Column(
+                  children: [
+                    for (final e in exhibits)
+                      RadioListTile<String>(
+                        value: e.id,
+                        title: Text(e.title),
+                        subtitle: Text(e.isBooth ? 'Περίπτερο' : 'Έκθεμα'),
+                      ),
+                  ],
                 ),
+              ),
             ],
           );
         },
