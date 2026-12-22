@@ -102,7 +102,9 @@ class Pathfinder {
     final cells = _search(s, g);
     if (cells == null) return null;
     final centers = [for (final i in cells) _center(i)];
-    return RoutePath([start, ..._smooth(centers), goal]);
+    // Η εξομάλυνση γίνεται με την πραγματική αφετηρία και τον πραγματικό στόχο στα άκρα
+    // (όχι με τα κέντρα των κελιών τους), ώστε μια ελεύθερη ευθεία να μένει ευθεία.
+    return RoutePath(_smooth([start, ...centers, goal]));
   }
 
   List<int>? _search(int start, int goal) {

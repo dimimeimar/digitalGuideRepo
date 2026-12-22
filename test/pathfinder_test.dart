@@ -16,6 +16,13 @@ void main() {
     expect(path.length, closeTo(math.sqrt(128), 1.2));
   });
 
+  test('ελεύθερη ευθεία έχει μόνο αφετηρία και στόχο, χωρίς στροφές', () {
+    final finder = Pathfinder(width: 10, depth: 10, obstacles: const []);
+    final path = finder.findPath(pt(1, 1), pt(9, 5))!;
+    expect(path.points, [pt(1, 1), pt(9, 5)]);
+    expect(path.length, closeTo(pt(1, 1).distanceTo(pt(9, 5)), 1e-9));
+  });
+
   test('κάνει κύκλο γύρω από τοίχο', () {
     final finder = Pathfinder(
       width: 10,
