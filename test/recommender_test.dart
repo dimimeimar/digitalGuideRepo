@@ -97,8 +97,8 @@ void main() {
     });
 
     test('με εμπόδιο το περπάτημα βγαίνει μεγαλύτερο από την ευθεία', () {
-      final zone = const Zone(id: 'z1', name: 'Τεστ', widthM: 20, depthM: 10);
-      final wall = const Obstacle(id: 'w', zoneId: 'z1', x: 9, y: 0, w: 1, h: 8);
+      const zone = Zone(id: 'z1', name: 'Τεστ', widthM: 20, depthM: 10);
+      const wall = Obstacle(id: 'w', zoneId: 'z1', x: 9, y: 0, w: 1, h: 8);
       final target = makeExhibit('t', x: 15, y: 2, minutes: 5);
       final routes = RouteDistances(zone: zone, obstacles: [wall]);
 
@@ -120,8 +120,8 @@ void main() {
 
     test('αν το πλάνο δεν χωράει λόγω διαδρομής, αφαιρείται έκθεμα', () {
       // Στενή, μακριά αίθουσα: ο τοίχος αναγκάζει σε μεγάλη παράκαμψη.
-      final zone = const Zone(id: 'z1', name: 'Τεστ', widthM: 40, depthM: 100);
-      final wall = const Obstacle(id: 'w', zoneId: 'z1', x: 19, y: 0, w: 2, h: 90);
+      const zone = Zone(id: 'z1', name: 'Τεστ', widthM: 40, depthM: 100);
+      const wall = Obstacle(id: 'w', zoneId: 'z1', x: 19, y: 0, w: 2, h: 90);
       final near = makeExhibit('near', x: 10, y: 5, minutes: 5, tags: {'A'});
       final behind = makeExhibit('behind', x: 30, y: 5, minutes: 5);
       final routes = RouteDistances(zone: zone, obstacles: [wall]);
@@ -149,7 +149,7 @@ void main() {
   });
 
   test('RouteDistances: ίδια ζεύγη δίνουν ίδια απόσταση και είναι συμμετρικά περίπου', () {
-    final zone = const Zone(id: 'z1', name: 'Τεστ', widthM: 20, depthM: 10);
+    const zone = Zone(id: 'z1', name: 'Τεστ', widthM: 20, depthM: 10);
     final routes = RouteDistances(zone: zone, obstacles: const []);
     final d1 = routes.between(1, 1, 10, 5);
     final d2 = routes.between(1, 1, 10, 5);
