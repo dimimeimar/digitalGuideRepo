@@ -1,10 +1,1 @@
-{
-  "zones": [
-    {
-      "id": "zone_1",
-      "name": "Κεντρική αίθουσα",
-      "width_m": 30.0,
-      "depth_m": 20.0
-    }
-  ]
-}
+{"zones":[{"id":"z_lm1","name":"Ανασκαφή","level":-1,"elevation_m":-4.8,"width_m":124.0,"depth_m":112.0},{"id":"z_l0","name":"Ισόγειο","level":0,"elevation_m":0.0,"width_m":124.0,"depth_m":112.0},{"id":"z_l1","name":"1ος όροφος","level":1,"elevation_m":8.0,"width_m":124.0,"depth_m":112.0},{"id":"z_l2","name":"2ος όροφος","level":2,"elevation_m":12.5,"width_m":124.0,"depth_m":112.0},{"id":"z_l3","name":"3ος όροφος","level":3,"elevation_m":16.6,"width_m":124.0,"depth_m":112.0}]}

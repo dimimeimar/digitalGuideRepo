@@ -18,9 +18,14 @@ const _exhibitsJson = '''
 
 const _obstaclesJson = '{"obstacles": []}';
 
+const _facilitiesJson = '{"facilities": []}';
+const _connectorsJson = '{"connectors": []}';
+
 Future<String> fixtureLoader(String path) async {
   if (path.endsWith('zones.json')) return _zonesJson;
   if (path.endsWith('obstacles.json')) return _obstaclesJson;
+  if (path.endsWith('facilities.json')) return _facilitiesJson;
+  if (path.endsWith('connectors.json')) return _connectorsJson;
   return _exhibitsJson;
 }
 

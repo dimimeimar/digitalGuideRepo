@@ -7,6 +7,7 @@ import '../data/fake/fake_recognition_service.dart';
 import '../data/repositories/activity_repository.dart';
 import '../data/repositories/auth_repository.dart';
 import '../data/repositories/catalog_repository.dart';
+import '../domain/museum_router.dart';
 import '../domain/recognition_service.dart';
 import '../domain/recommender.dart';
 
@@ -44,6 +45,25 @@ class AppServices {
 
   /// true όταν τα δεδομένα έρχονται από το Supabase, false στο fake mode.
   final bool usesBackend;
+
+  MuseumRouter? _router;
+  String? _routerKey;
+
+  /// Ο υπολογισμός διαδρομών για όλο το μουσείο. Μοιράζεται ανάμεσα στο πλάνο και τον χάρτη,
+  /// ώστε να μην ξαναϋπολογίζονται οι αποστάσεις. Ξαναφτιάχνεται αν αλλάξει ο κατάλογος.
+  MuseumRouter get router {
+    final key = '${catalog.zones.length}|${catalog.obstacles.length}|'
+        '${catalog.connectors.length}';
+    if (_router == null || _routerKey != key) {
+      _router = MuseumRouter(
+        zones: catalog.zones,
+        obstacles: catalog.obstacles,
+        connectors: catalog.connectors,
+      );
+      _routerKey = key;
+    }
+    return _router!;
+  }
 }
 
 /// Δίνει τα services σε όλα τα widgets: `AppScope.of(context).catalog`.

@@ -3,7 +3,9 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show rootBundle;
 
+import '../models/connector.dart';
 import '../models/exhibit.dart';
+import '../models/facility.dart';
 import '../models/obstacle.dart';
 import '../models/zone.dart';
 import '../repositories/catalog_repository.dart';
@@ -21,6 +23,8 @@ class FakeCatalogRepository extends ChangeNotifier
   List<Zone> _zones = const [];
   List<Exhibit> _exhibits = const [];
   List<Obstacle> _obstacles = const [];
+  List<Facility> _facilities = const [];
+  List<Connector> _connectors = const [];
 
   @override
   List<Zone> get zones => _zones;
@@ -30,6 +34,12 @@ class FakeCatalogRepository extends ChangeNotifier
 
   @override
   List<Obstacle> get obstacles => _obstacles;
+
+  @override
+  List<Facility> get facilities => _facilities;
+
+  @override
+  List<Connector> get connectors => _connectors;
 
   @override
   Future<void> load() async {
@@ -50,6 +60,18 @@ class FakeCatalogRepository extends ChangeNotifier
     _obstacles = [
       for (final o in obstaclesJson['obstacles'] as List<dynamic>)
         Obstacle.fromJson(o as Map<String, dynamic>),
+    ];
+    final facilitiesJson = jsonDecode(await _loader('assets/data/facilities.json'))
+        as Map<String, dynamic>;
+    final connectorsJson = jsonDecode(await _loader('assets/data/connectors.json'))
+        as Map<String, dynamic>;
+    _facilities = [
+      for (final f in (facilitiesJson['facilities'] as List<dynamic>?) ?? const [])
+        Facility.fromJson(f as Map<String, dynamic>),
+    ];
+    _connectors = [
+      for (final c in (connectorsJson['connectors'] as List<dynamic>?) ?? const [])
+        Connector.fromJson(c as Map<String, dynamic>),
     ];
     notifyListeners();
   }

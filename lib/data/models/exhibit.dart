@@ -1,3 +1,5 @@
+import 'place.dart';
+
 enum ExhibitKind { exhibit, booth }
 
 /// Έκθεμα ή booth (πίνακας `exhibits` της βάσης).
@@ -14,6 +16,11 @@ class Exhibit {
     required this.posY,
     required this.visitMinutes,
     required this.tags,
+    this.titleEn = '',
+    this.room = '',
+    this.exhibitType = '',
+    this.approachX,
+    this.approachY,
   });
 
   factory Exhibit.fromJson(Map<String, dynamic> json) => Exhibit(
@@ -31,6 +38,11 @@ class Exhibit {
         tags: {
           for (final tag in json['tags'] as List<dynamic>) tag as String,
         },
+        titleEn: (json['title_en'] as String?) ?? '',
+        room: (json['room'] as String?) ?? '',
+        exhibitType: (json['exhibit_type'] as String?) ?? '',
+        approachX: (json['approach_x'] as num?)?.toDouble(),
+        approachY: (json['approach_y'] as num?)?.toDouble(),
       );
 
   final String id;
@@ -46,6 +58,19 @@ class Exhibit {
   final double posY;
   final int visitMinutes;
   final Set<String> tags;
+  final String titleEn;
+
+  /// Η αίθουσα του μοντέλου (π.χ. L1_Archaic) και το είδος του εκθέματος (statue, vitrine, ...).
+  final String room;
+  final String exhibitType;
+
+  /// Σημείο όπου στέκεται ο επισκέπτης για να δει το έκθεμα (το ίδιο το έκθεμα μπορεί
+  /// να είναι μέσα σε βιτρίνα). Αν λείπει, χρησιμοποιείται η θέση του εκθέματος.
+  final double? approachX;
+  final double? approachY;
+
+  /// Το σημείο προς το οποίο υπολογίζεται η διαδρομή.
+  Place get place => Place(zoneId, approachX ?? posX, approachY ?? posY);
 
   bool get isBooth => kind == ExhibitKind.booth;
 }

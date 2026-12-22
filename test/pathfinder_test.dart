@@ -62,4 +62,38 @@ void main() {
     final path = finder.findPath(pt(3, 3), pt(3, 3))!;
     expect(path.length, 0);
   });
+
+  group('distanceField', () {
+    test('σε ανοιχτό χώρο είναι κοντά στην ευθεία (το πλέγμα φέρνει έως ~8% παραπάνω)', () {
+      final finder = Pathfinder(width: 10, depth: 10, obstacles: const []);
+      final field = finder.distanceField(pt(1, 1))!;
+      final straight = pt(1, 1).distanceTo(pt(9, 5));
+      final d = field.at(9, 5);
+      expect(d, greaterThanOrEqualTo(straight - 0.01));
+      expect(d, lessThan(straight * 1.1 + 1));
+    });
+
+    test('συμφωνεί με τη διαδρομή του A* γύρω από τοίχο', () {
+      final finder = Pathfinder(
+        width: 10,
+        depth: 10,
+        obstacles: [box(5, 0, 0.5, 8)],
+      );
+      final path = finder.findPath(pt(2, 4), pt(8, 4))!;
+      final d = finder.distanceField(pt(2, 4))!.at(8, 4);
+      // Η εξομαλυνμένη διαδρομή είναι ίση ή λίγο συντομότερη από την απόσταση στο πλέγμα.
+      expect(d, greaterThanOrEqualTo(path.length - 0.01));
+      expect(d, lessThan(path.length * 1.15 + 1));
+    });
+
+    test('επιστρέφει άπειρο όταν ο τοίχος κόβει όλο τον χώρο', () {
+      final finder = Pathfinder(
+        width: 10,
+        depth: 10,
+        obstacles: [box(5, 0, 0.5, 10)],
+      );
+      final field = finder.distanceField(pt(2, 4))!;
+      expect(field.at(8, 4).isInfinite, isTrue);
+    });
+  });
 }

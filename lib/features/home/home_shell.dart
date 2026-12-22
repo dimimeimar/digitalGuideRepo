@@ -16,6 +16,10 @@ class HomeShell extends StatefulWidget {
 class _HomeShellState extends State<HomeShell> {
   int _index = 0;
 
+  /// Οι καρτέλες χτίζονται όταν ανοίξουν για πρώτη φορά (το πλάνο και ο χάρτης κάνουν
+  /// υπολογισμούς διαδρομών, που δεν χρειάζεται να τρέξουν στην εκκίνηση).
+  final Set<int> _visited = {0};
+
   @override
   Widget build(BuildContext context) {
     const screens = [
@@ -26,10 +30,19 @@ class _HomeShellState extends State<HomeShell> {
       ProfileScreen(),
     ];
     return Scaffold(
-      body: IndexedStack(index: _index, children: screens),
+      body: IndexedStack(
+        index: _index,
+        children: [
+          for (var i = 0; i < screens.length; i++)
+            _visited.contains(i) ? screens[i] : const SizedBox.shrink(),
+        ],
+      ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
-        onDestinationSelected: (i) => setState(() => _index = i),
+        onDestinationSelected: (i) => setState(() {
+          _index = i;
+          _visited.add(i);
+        }),
         destinations: const [
           NavigationDestination(
             icon: Icon(Icons.home_outlined),

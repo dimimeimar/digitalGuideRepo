@@ -1,8 +1,9 @@
 import 'package:digital_guide/data/models/obstacle.dart';
+import 'package:digital_guide/data/models/place.dart';
 import 'package:digital_guide/data/models/scan.dart';
 import 'package:digital_guide/data/models/zone.dart';
+import 'package:digital_guide/domain/museum_router.dart';
 import 'package:digital_guide/domain/recommender.dart';
-import 'package:digital_guide/domain/route_distances.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fixtures.dart';
@@ -77,10 +78,10 @@ void main() {
       // Ευθεία: το "a" είναι πιο κοντινό. Στη διαδρομή όμως το "b" είναι.
       final a = makeExhibit('a', x: 3);
       final b = makeExhibit('b', x: 6);
-      double fake(double x1, double y1, double x2, double y2) {
-        final straight = Recommender.straightLine(x1, y1, x2, y2);
+      double fake(Place from, Place to) {
+        final straight = Recommender.straightLine(from, to);
         // Ο δρόμος προς το "a" (x = 3) έχει στροφή +20 μ.
-        final toA = x2 == 3 || x1 == 3;
+        final toA = to.x == 3 || from.x == 3;
         return toA ? straight + 20 : straight;
       }
 
@@ -100,7 +101,7 @@ void main() {
       const zone = Zone(id: 'z1', name: 'Τεστ', widthM: 20, depthM: 10);
       const wall = Obstacle(id: 'w', zoneId: 'z1', x: 9, y: 0, w: 1, h: 8);
       final target = makeExhibit('t', x: 15, y: 2, minutes: 5);
-      final routes = RouteDistances(zone: zone, obstacles: [wall]);
+      final routes = _router(zone, [wall]);
 
       final straight = recommender.buildPlan(
         [target],
@@ -113,7 +114,8 @@ void main() {
         availableMinutes: 60,
         interests: const {},
         history: const [],
-        distance: routes.between,
+        distance: routes.distance,
+        start: const Place('z1', 0, 0),
       );
       expect(real.walkMeters, greaterThan(straight.walkMeters + 3));
     });
@@ -124,7 +126,7 @@ void main() {
       const wall = Obstacle(id: 'w', zoneId: 'z1', x: 19, y: 0, w: 2, h: 90);
       final near = makeExhibit('near', x: 10, y: 5, minutes: 5, tags: {'A'});
       final behind = makeExhibit('behind', x: 30, y: 5, minutes: 5);
-      final routes = RouteDistances(zone: zone, obstacles: [wall]);
+      final routes = _router(zone, [wall]);
 
       // Σε ευθεία χωράνε και τα δύο (5 + 5 + 1 λεπτό περπάτημα).
       final straight = recommender.buildPlan(
@@ -141,20 +143,29 @@ void main() {
         availableMinutes: 12,
         interests: {'A'},
         history: const [],
-        distance: routes.between,
+        distance: routes.distance,
+        start: const Place('z1', 0, 0),
       );
       expect(real.stops.map((e) => e.id), ['near']);
       expect(real.totalMinutes, lessThanOrEqualTo(12));
     });
   });
 
-  test('RouteDistances: ίδια ζεύγη δίνουν ίδια απόσταση και είναι συμμετρικά περίπου', () {
+  test('MuseumRouter: ίδια ζεύγη δίνουν ίδια απόσταση και είναι συμμετρικά περίπου', () {
     const zone = Zone(id: 'z1', name: 'Τεστ', widthM: 20, depthM: 10);
-    final routes = RouteDistances(zone: zone, obstacles: const []);
-    final d1 = routes.between(1, 1, 10, 5);
-    final d2 = routes.between(1, 1, 10, 5);
-    final back = routes.between(10, 5, 1, 1);
+    final routes = _router(zone, const []);
+    const a = Place('z1', 1, 1);
+    const b = Place('z1', 10, 5);
+    final d1 = routes.distance(a, b);
+    final d2 = routes.distance(a, b);
+    final back = routes.distance(b, a);
     expect(d1, d2);
     expect(back, closeTo(d1, 0.5));
   });
 }
+
+MuseumRouter _router(Zone zone, List<Obstacle> obstacles) => MuseumRouter(
+      zones: [zone],
+      obstacles: obstacles,
+      connectors: const [],
+    );

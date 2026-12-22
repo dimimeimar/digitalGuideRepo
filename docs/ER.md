@@ -4,6 +4,8 @@
 
 Αλλαγές v3: στο `exhibits` προστέθηκαν `slug` (σταθερό κλειδί, μοναδικό) και `description` (σύντομη περιγραφή). Προστέθηκε και ο πίνακας `obstacles` (ορθογώνια εμπόδια για τη διαδρομή πλοήγησης, `migrations/0002_obstacles.sql`). Ο κατάλογος διαβάζεται και από ανώνυμους χρήστες, ώστε να φορτώνει πριν το login.
 
+Αλλαγές v4 (`migrations/0003_museum.sql`): μουσείο πολλών ορόφων. Κάθε όροφος είναι μία ζώνη (`level`, `elevation_m`, `origin_x/y`), όλοι με το ίδιο σύστημα συντεταγμένων. Στα `exhibits` προστέθηκαν `title_en`, `room`, `exhibit_type` και το σημείο στάσης `approach_x/y`. Νέοι πίνακες: `facilities` (είσοδος, WC, καφέ, ...) και `connectors` (σκάλες, κυλιόμενες μονής κατεύθυνσης, ασανσέρ). Στα `obstacles` το `label` είναι `void` (δεν υπάρχει δάπεδο) ή `solid` (τοίχος, έπιπλο).
+
 ```mermaid
 erDiagram
     AUTH_USERS ||--|| PROFILES : has
@@ -14,6 +16,8 @@ erDiagram
     ZONES ||--o{ EXHIBITS : contains
     ZONES ||--o{ ANCHOR_MARKERS : has
     ZONES ||--o{ OBSTACLES : has
+    ZONES ||--o{ FACILITIES : has
+    ZONES ||--o{ CONNECTORS : "from / to"
     EXHIBITS ||--o{ EXHIBIT_IMAGES : has
     EXHIBITS ||--o{ EXHIBIT_CONTENTS : has
     PROFILES ||--o{ SCANS : makes
@@ -42,6 +46,10 @@ erDiagram
         text floor_plan_path
         real width_m
         real depth_m
+        int level UK "-1 ανασκαφή, 0 ισόγειο, 1, 2, 3"
+        real elevation_m
+        real origin_x "θέση του (0,0) στο μοντέλο Blender"
+        real origin_y
         double lat "nullable, εξωτερικός χώρος"
         double lng "nullable"
     }
@@ -63,17 +71,46 @@ erDiagram
         real w
         real h
     }
+    FACILITIES {
+        bigint id PK
+        text slug UK
+        bigint zone_id FK
+        text kind "entrance, wc, cafe, shop, elevator, ..."
+        text name
+        text name_en
+        real pos_x
+        real pos_y
+    }
+    CONNECTORS {
+        bigint id PK
+        text name
+        text kind "stairs | escalator | elevator"
+        bigint from_zone_id FK
+        real from_x
+        real from_y
+        bigint to_zone_id FK
+        real to_x
+        real to_y
+        real extra_m "ισοδύναμα μέτρα ανόδου ή αναμονής"
+        boolean bidirectional "false για κυλιόμενες"
+        boolean accessible
+    }
     EXHIBITS {
         bigint id PK
         text slug UK
         bigint zone_id FK
         text kind "exhibit | booth"
         text title
+        text title_en
         text creator
         text period
         text description
+        text room "αίθουσα του μοντέλου"
+        text exhibit_type "statue, vitrine, frieze, ..."
         real pos_x
         real pos_y
+        real approach_x "σημείο στάσης επισκέπτη, nullable"
+        real approach_y
         int visit_minutes
         boolean is_published
         timestamptz created_at

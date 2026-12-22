@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:typed_data';
 
 import '../data/models/obstacle.dart';
 
@@ -32,18 +33,17 @@ class Pathfinder {
   })  : cols = (width / cell).ceil(),
         rows = (depth / cell).ceil() {
     _blocked = List<bool>.filled(cols * rows, false);
-    for (var r = 0; r < rows; r++) {
-      for (var c = 0; c < cols; c++) {
-        final cx = (c + 0.5) * cell;
-        final cy = (r + 0.5) * cell;
-        for (final o in obstacles) {
-          if (cx >= o.x - clearance &&
-              cx <= o.x + o.w + clearance &&
-              cy >= o.y - clearance &&
-              cy <= o.y + o.h + clearance) {
-            _blocked[r * cols + c] = true;
-            break;
-          }
+    // Για κάθε εμπόδιο μαρκάρονται μόνο τα κελιά που καλύπτει (όχι όλα τα κελιά × όλα τα εμπόδια):
+    // το μουσείο έχει πάνω από χίλια εμπόδια σε πλέγμα δεκάδων χιλιάδων κελιών.
+    // Ένα κελί μπλοκάρεται όταν το κέντρο του πέφτει μέσα στο εμπόδιο και το περιθώριο.
+    for (final o in obstacles) {
+      final c0 = math.max(0, ((o.x - clearance) / cell - 0.5).ceil());
+      final c1 = math.min(cols - 1, ((o.x + o.w + clearance) / cell - 0.5).floor());
+      final r0 = math.max(0, ((o.y - clearance) / cell - 0.5).ceil());
+      final r1 = math.min(rows - 1, ((o.y + o.h + clearance) / cell - 0.5).floor());
+      for (var r = r0; r <= r1; r++) {
+        for (var c = c0; c <= c1; c++) {
+          _blocked[r * cols + c] = true;
         }
       }
     }
@@ -105,6 +105,44 @@ class Pathfinder {
     // Η εξομάλυνση γίνεται με την πραγματική αφετηρία και τον πραγματικό στόχο στα άκρα
     // (όχι με τα κέντρα των κελιών τους), ώστε μια ελεύθερη ευθεία να μένει ευθεία.
     return RoutePath(_smooth([start, ...centers, goal]));
+  }
+
+  /// Αποστάσεις από ένα σημείο προς όλο τον όροφο με μία διέλευση (Dijkstra).
+  /// Ένα πεδίο δίνει την απόσταση προς οποιοδήποτε σημείο, ενώ ο [findPath] ένα ζεύγος τη φορά.
+  /// Οι αποστάσεις είναι πάνω στο πλέγμα (λίγο μεγαλύτερες από την πραγματική διαδρομή, έως ~8%).
+  DistanceField? distanceField(math.Point<double> start) {
+    final s = _nearestFree(_col(start.x), _row(start.y));
+    if (s == null) return null;
+    final n = cols * rows;
+    final cost = Float32List(n)..fillRange(0, n, double.infinity);
+    final closed = Uint8List(n);
+    final diagonalStep = cell * _diagonal;
+    cost[s] = 0;
+    final open = _MinHeap()..push(0, s);
+    while (open.isNotEmpty) {
+      final current = open.pop();
+      if (closed[current] == 1) continue;
+      closed[current] = 1;
+      final c = current % cols;
+      final r = current ~/ cols;
+      final base = cost[current];
+      for (var dr = -1; dr <= 1; dr++) {
+        for (var dc = -1; dc <= 1; dc++) {
+          if (dc == 0 && dr == 0) continue;
+          if (!_free(c + dc, r + dr)) continue;
+          final diagonal = dc != 0 && dr != 0;
+          if (diagonal && (!_free(c + dc, r) || !_free(c, r + dr))) continue;
+          final next = (r + dr) * cols + (c + dc);
+          if (closed[next] == 1) continue;
+          final candidate = base + (diagonal ? diagonalStep : cell);
+          if (candidate < cost[next]) {
+            cost[next] = candidate;
+            open.push(candidate, next);
+          }
+        }
+      }
+    }
+    return DistanceField._(this, cost, start.distanceTo(_center(s)));
   }
 
   List<int>? _search(int start, int goal) {
@@ -182,6 +220,24 @@ class Pathfinder {
       if (_blockedAt(x, y)) return false;
     }
     return true;
+  }
+}
+
+/// Αποστάσεις από ένα σημείο προς όλα τα κελιά ενός ορόφου. Φτιάχνεται από το [Pathfinder.distanceField].
+class DistanceField {
+  DistanceField._(this._finder, this._cost, this._startOffset);
+
+  final Pathfinder _finder;
+  final Float32List _cost;
+  final double _startOffset;
+
+  /// Απόσταση σε μέτρα προς το (x, y), ή άπειρο αν δεν υπάρχει διαδρομή.
+  double at(double x, double y) {
+    final i = _finder._nearestFree(_finder._col(x), _finder._row(y));
+    if (i == null) return double.infinity;
+    final c = _cost[i];
+    if (c.isInfinite) return double.infinity;
+    return _startOffset + c + _finder._center(i).distanceTo(math.Point(x, y));
   }
 }
 
