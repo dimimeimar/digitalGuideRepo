@@ -1,5 +1,8 @@
 # Χωρίς το πακέτο flutter_lints, ώστε το project να μην εξαρτάται από κάτι εξωτερικό.
 analyzer:
+  exclude:
+    - build/**
+    - android/**
   language:
     strict-casts: true
 
